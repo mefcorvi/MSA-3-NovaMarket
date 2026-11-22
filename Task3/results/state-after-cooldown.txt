@@ -1,0 +1,11 @@
+NAME                                               REFERENCE                 TARGETS           MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/scaletestapp   Deployment/scaletestapp   memory: 59%/80%   1         10        4          11m
+
+NAME                           READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/scaletestapp   4/4     4            4           23m
+
+NAME                                READY   STATUS    RESTARTS   AGE
+pod/scaletestapp-784985fd78-8rbm7   1/1     Running   0          9m10s
+pod/scaletestapp-784985fd78-cdxgx   1/1     Running   0          11m
+pod/scaletestapp-784985fd78-n6rcn   1/1     Running   0          9m10s
+pod/scaletestapp-784985fd78-n9tvp   1/1     Running   0          10m

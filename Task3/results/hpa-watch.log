@@ -1,0 +1,234 @@
+=== 21:39:32
+scaletestapp   Deployment/scaletestapp   memory: 19%/80%   1     10    1     52s
+scaletestapp-784985fd78-cdxgx   1m    1Mi   
+=== 21:39:47
+scaletestapp   Deployment/scaletestapp   memory: 19%/80%   1     10    1     67s
+scaletestapp-784985fd78-cdxgx   1m    1Mi   
+=== 21:40:02
+scaletestapp   Deployment/scaletestapp   memory: 19%/80%   1     10    1     82s
+scaletestapp-784985fd78-cdxgx   1m    1Mi   
+=== 21:40:17
+scaletestapp   Deployment/scaletestapp   memory: 19%/80%   1     10    1     97s
+scaletestapp-784985fd78-cdxgx   1m    1Mi   
+=== 21:40:32
+scaletestapp   Deployment/scaletestapp   memory: 145%/80%   1     10    1     112s
+scaletestapp-784985fd78-cdxgx   9m    11Mi   
+=== 21:40:47
+scaletestapp   Deployment/scaletestapp   memory: 145%/80%   1     10    2     2m7s
+scaletestapp-784985fd78-cdxgx   9m    11Mi   
+=== 21:41:02
+scaletestapp   Deployment/scaletestapp   memory: 145%/80%   1     10    2     2m23s
+scaletestapp-784985fd78-cdxgx   9m    11Mi   
+=== 21:41:18
+scaletestapp   Deployment/scaletestapp   memory: 145%/80%   1     10    2     2m38s
+scaletestapp-784985fd78-cdxgx   9m    11Mi   
+=== 21:41:33
+scaletestapp   Deployment/scaletestapp   memory: 129%/80%   1     10    2     2m53s
+scaletestapp-784985fd78-cdxgx   24m   19Mi   
+scaletestapp-784985fd78-n9tvp   1m    1Mi    
+=== 21:41:48
+scaletestapp   Deployment/scaletestapp   memory: 129%/80%   1     10    4     3m8s
+scaletestapp-784985fd78-cdxgx   24m   19Mi   
+scaletestapp-784985fd78-n9tvp   1m    1Mi    
+=== 21:42:03
+scaletestapp   Deployment/scaletestapp   memory: 129%/80%   1     10    4     3m23s
+scaletestapp-784985fd78-cdxgx   24m   19Mi   
+scaletestapp-784985fd78-n9tvp   1m    1Mi    
+=== 21:42:18
+scaletestapp   Deployment/scaletestapp   memory: 129%/80%   1     10    4     3m38s
+scaletestapp-784985fd78-8rbm7   1m    1Mi    
+scaletestapp-784985fd78-cdxgx   23m   20Mi   
+scaletestapp-784985fd78-n6rcn   1m    1Mi    
+scaletestapp-784985fd78-n9tvp   1m    1Mi    
+=== 21:42:33
+scaletestapp   Deployment/scaletestapp   memory: 76%/80%   1     10    4     3m53s
+scaletestapp-784985fd78-8rbm7   1m    1Mi    
+scaletestapp-784985fd78-cdxgx   23m   20Mi   
+scaletestapp-784985fd78-n6rcn   1m    1Mi    
+scaletestapp-784985fd78-n9tvp   1m    1Mi    
+=== 21:42:48
+scaletestapp   Deployment/scaletestapp   memory: 76%/80%   1     10    4     4m8s
+scaletestapp-784985fd78-8rbm7   1m    1Mi    
+scaletestapp-784985fd78-cdxgx   23m   20Mi   
+scaletestapp-784985fd78-n6rcn   1m    1Mi    
+scaletestapp-784985fd78-n9tvp   1m    1Mi    
+=== 21:43:03
+scaletestapp   Deployment/scaletestapp   memory: 76%/80%   1     10    4     4m23s
+scaletestapp-784985fd78-8rbm7   1m    1Mi    
+scaletestapp-784985fd78-cdxgx   23m   20Mi   
+scaletestapp-784985fd78-n6rcn   1m    1Mi    
+scaletestapp-784985fd78-n9tvp   1m    1Mi    
+=== 21:43:18
+scaletestapp   Deployment/scaletestapp   memory: 76%/80%   1     10    4     4m38s
+scaletestapp-784985fd78-8rbm7   1m    1Mi    
+scaletestapp-784985fd78-cdxgx   23m   20Mi   
+scaletestapp-784985fd78-n6rcn   1m    1Mi    
+scaletestapp-784985fd78-n9tvp   1m    1Mi    
+=== 21:43:33
+scaletestapp   Deployment/scaletestapp   memory: 77%/80%   1     10    4     4m53s
+scaletestapp-784985fd78-8rbm7   1m    1Mi    
+scaletestapp-784985fd78-cdxgx   23m   20Mi   
+scaletestapp-784985fd78-n6rcn   1m    1Mi    
+scaletestapp-784985fd78-n9tvp   1m    1Mi    
+=== 21:43:49
+scaletestapp   Deployment/scaletestapp   memory: 77%/80%   1     10    4     5m9s
+scaletestapp-784985fd78-8rbm7   1m    1Mi    
+scaletestapp-784985fd78-cdxgx   23m   20Mi   
+scaletestapp-784985fd78-n6rcn   1m    1Mi    
+scaletestapp-784985fd78-n9tvp   1m    1Mi    
+=== 21:44:04
+scaletestapp   Deployment/scaletestapp   memory: 77%/80%   1     10    4     5m24s
+scaletestapp-784985fd78-8rbm7   1m    1Mi    
+scaletestapp-784985fd78-cdxgx   23m   20Mi   
+scaletestapp-784985fd78-n6rcn   1m    1Mi    
+scaletestapp-784985fd78-n9tvp   1m    1Mi    
+=== 21:44:19
+scaletestapp   Deployment/scaletestapp   memory: 77%/80%   1     10    4     5m39s
+scaletestapp-784985fd78-8rbm7   1m    1Mi    
+scaletestapp-784985fd78-cdxgx   24m   20Mi   
+scaletestapp-784985fd78-n6rcn   1m    1Mi    
+scaletestapp-784985fd78-n9tvp   1m    1Mi    
+=== 21:44:34
+scaletestapp   Deployment/scaletestapp   memory: 77%/80%   1     10    4     5m54s
+scaletestapp-784985fd78-8rbm7   1m    1Mi    
+scaletestapp-784985fd78-cdxgx   24m   20Mi   
+scaletestapp-784985fd78-n6rcn   1m    1Mi    
+scaletestapp-784985fd78-n9tvp   1m    1Mi    
+=== 21:44:49
+scaletestapp   Deployment/scaletestapp   memory: 77%/80%   1     10    4     6m9s
+scaletestapp-784985fd78-8rbm7   1m    1Mi    
+scaletestapp-784985fd78-cdxgx   24m   20Mi   
+scaletestapp-784985fd78-n6rcn   1m    1Mi    
+scaletestapp-784985fd78-n9tvp   1m    1Mi    
+=== 21:45:04
+scaletestapp   Deployment/scaletestapp   memory: 77%/80%   1     10    4     6m24s
+scaletestapp-784985fd78-8rbm7   1m    1Mi    
+scaletestapp-784985fd78-cdxgx   24m   20Mi   
+scaletestapp-784985fd78-n6rcn   1m    1Mi    
+scaletestapp-784985fd78-n9tvp   1m    1Mi    
+=== 21:45:19
+scaletestapp   Deployment/scaletestapp   memory: 77%/80%   1     10    4     6m39s
+scaletestapp-784985fd78-8rbm7   1m    1Mi    
+scaletestapp-784985fd78-cdxgx   24m   20Mi   
+scaletestapp-784985fd78-n6rcn   1m    1Mi    
+scaletestapp-784985fd78-n9tvp   1m    1Mi    
+=== 21:45:34
+scaletestapp   Deployment/scaletestapp   memory: 78%/80%   1     10    4     6m54s
+scaletestapp-784985fd78-8rbm7   1m    1Mi    
+scaletestapp-784985fd78-cdxgx   24m   20Mi   
+scaletestapp-784985fd78-n6rcn   1m    1Mi    
+scaletestapp-784985fd78-n9tvp   1m    1Mi    
+=== 21:45:49
+scaletestapp   Deployment/scaletestapp   memory: 78%/80%   1     10    4     7m9s
+scaletestapp-784985fd78-8rbm7   1m    1Mi    
+scaletestapp-784985fd78-cdxgx   24m   20Mi   
+scaletestapp-784985fd78-n6rcn   1m    1Mi    
+scaletestapp-784985fd78-n9tvp   1m    1Mi    
+=== 21:46:04
+scaletestapp   Deployment/scaletestapp   memory: 78%/80%   1     10    4     7m24s
+scaletestapp-784985fd78-8rbm7   1m    1Mi    
+scaletestapp-784985fd78-cdxgx   24m   20Mi   
+scaletestapp-784985fd78-n6rcn   1m    1Mi    
+scaletestapp-784985fd78-n9tvp   1m    1Mi    
+=== 21:46:19
+scaletestapp   Deployment/scaletestapp   memory: 78%/80%   1     10    4     7m40s
+scaletestapp-784985fd78-8rbm7   1m    1Mi    
+scaletestapp-784985fd78-cdxgx   12m   18Mi   
+scaletestapp-784985fd78-n6rcn   1m    1Mi    
+scaletestapp-784985fd78-n9tvp   1m    1Mi    
+=== 21:46:35
+scaletestapp   Deployment/scaletestapp   memory: 71%/80%   1     10    4     7m55s
+scaletestapp-784985fd78-8rbm7   1m    1Mi    
+scaletestapp-784985fd78-cdxgx   12m   18Mi   
+scaletestapp-784985fd78-n6rcn   1m    1Mi    
+scaletestapp-784985fd78-n9tvp   1m    1Mi    
+=== 21:46:50
+scaletestapp   Deployment/scaletestapp   memory: 71%/80%   1     10    4     8m10s
+scaletestapp-784985fd78-8rbm7   1m    1Mi    
+scaletestapp-784985fd78-cdxgx   12m   18Mi   
+scaletestapp-784985fd78-n6rcn   1m    1Mi    
+scaletestapp-784985fd78-n9tvp   1m    1Mi    
+=== 21:47:05
+scaletestapp   Deployment/scaletestapp   memory: 71%/80%   1     10    4     8m25s
+scaletestapp-784985fd78-8rbm7   1m    1Mi    
+scaletestapp-784985fd78-cdxgx   12m   18Mi   
+scaletestapp-784985fd78-n6rcn   1m    1Mi    
+scaletestapp-784985fd78-n9tvp   1m    1Mi    
+=== 21:47:20
+scaletestapp   Deployment/scaletestapp   memory: 71%/80%   1     10    4     8m40s
+scaletestapp-784985fd78-8rbm7   1m    1Mi    
+scaletestapp-784985fd78-cdxgx   1m    18Mi   
+scaletestapp-784985fd78-n6rcn   1m    1Mi    
+scaletestapp-784985fd78-n9tvp   1m    1Mi    
+=== 21:47:35
+scaletestapp   Deployment/scaletestapp   memory: 71%/80%   1     10    4     8m55s
+scaletestapp-784985fd78-8rbm7   1m    1Mi    
+scaletestapp-784985fd78-cdxgx   1m    18Mi   
+scaletestapp-784985fd78-n6rcn   1m    1Mi    
+scaletestapp-784985fd78-n9tvp   1m    1Mi    
+=== 21:47:50
+scaletestapp   Deployment/scaletestapp   memory: 71%/80%   1     10    4     9m10s
+scaletestapp-784985fd78-8rbm7   1m    1Mi    
+scaletestapp-784985fd78-cdxgx   1m    18Mi   
+scaletestapp-784985fd78-n6rcn   1m    1Mi    
+scaletestapp-784985fd78-n9tvp   1m    1Mi    
+=== 21:48:05
+scaletestapp   Deployment/scaletestapp   memory: 71%/80%   1     10    4     9m25s
+scaletestapp-784985fd78-8rbm7   1m    1Mi    
+scaletestapp-784985fd78-cdxgx   1m    18Mi   
+scaletestapp-784985fd78-n6rcn   1m    1Mi    
+scaletestapp-784985fd78-n9tvp   1m    1Mi    
+=== 21:48:20
+scaletestapp   Deployment/scaletestapp   memory: 71%/80%   1     10    4     9m40s
+scaletestapp-784985fd78-8rbm7   1m    1Mi    
+scaletestapp-784985fd78-cdxgx   1m    18Mi   
+scaletestapp-784985fd78-n6rcn   1m    1Mi    
+scaletestapp-784985fd78-n9tvp   1m    1Mi    
+=== 21:48:35
+scaletestapp   Deployment/scaletestapp   memory: 71%/80%   1     10    4     9m55s
+scaletestapp-784985fd78-8rbm7   1m    1Mi    
+scaletestapp-784985fd78-cdxgx   1m    18Mi   
+scaletestapp-784985fd78-n6rcn   1m    1Mi    
+scaletestapp-784985fd78-n9tvp   1m    1Mi    
+=== 21:48:50
+scaletestapp   Deployment/scaletestapp   memory: 71%/80%   1     10    4     10m
+scaletestapp-784985fd78-8rbm7   1m    1Mi    
+scaletestapp-784985fd78-cdxgx   1m    18Mi   
+scaletestapp-784985fd78-n6rcn   1m    1Mi    
+scaletestapp-784985fd78-n9tvp   1m    1Mi    
+=== 21:49:06
+scaletestapp   Deployment/scaletestapp   memory: 71%/80%   1     10    4     10m
+scaletestapp-784985fd78-8rbm7   1m    1Mi    
+scaletestapp-784985fd78-cdxgx   1m    18Mi   
+scaletestapp-784985fd78-n6rcn   1m    1Mi    
+scaletestapp-784985fd78-n9tvp   1m    1Mi    
+=== 21:49:21
+scaletestapp   Deployment/scaletestapp   memory: 71%/80%   1     10    4     10m
+scaletestapp-784985fd78-8rbm7   1m    1Mi    
+scaletestapp-784985fd78-cdxgx   1m    14Mi   
+scaletestapp-784985fd78-n6rcn   1m    1Mi    
+scaletestapp-784985fd78-n9tvp   1m    1Mi    
+=== 21:49:36
+scaletestapp   Deployment/scaletestapp   memory: 59%/80%   1     10    4     10m
+scaletestapp-784985fd78-8rbm7   1m    1Mi    
+scaletestapp-784985fd78-cdxgx   1m    14Mi   
+scaletestapp-784985fd78-n6rcn   1m    1Mi    
+scaletestapp-784985fd78-n9tvp   1m    1Mi    
+=== 21:49:51
+scaletestapp   Deployment/scaletestapp   memory: 59%/80%   1     10    4     11m
+scaletestapp-784985fd78-8rbm7   1m    1Mi    
+scaletestapp-784985fd78-cdxgx   1m    14Mi   
+scaletestapp-784985fd78-n6rcn   1m    1Mi    
+scaletestapp-784985fd78-n9tvp   1m    1Mi    
+=== 21:50:06
+scaletestapp   Deployment/scaletestapp   memory: 59%/80%   1     10    4     11m
+scaletestapp-784985fd78-8rbm7   1m    1Mi    
+scaletestapp-784985fd78-cdxgx   1m    14Mi   
+scaletestapp-784985fd78-n6rcn   1m    1Mi    
+scaletestapp-784985fd78-n9tvp   1m    1Mi    
+=== 21:50:21
+scaletestapp   Deployment/scaletestapp   memory: 59%/80%   1     10    4     11m
+scaletestapp-784985fd78-8rbm7   1m    1Mi    
+scaletestapp-784985fd78-cdxgx   1m    14Mi   
+scaletestapp-784985fd78-n6rcn   1m    1Mi    
+scaletestapp-784985fd78-n9tvp   1m    1Mi    

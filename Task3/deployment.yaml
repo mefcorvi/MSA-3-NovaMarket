@@ -1,0 +1,30 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: scaletestapp
+  labels:
+    app: scaletestapp
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: scaletestapp
+  template:
+    metadata:
+      labels:
+        app: scaletestapp
+    spec:
+      containers:
+        - name: scaletestapp
+          image: ghcr.io/yandex-practicum/scaletestapp:latest
+          ports:
+            - name: http
+              containerPort: 8080
+          resources:
+            # HPA считает утилизацию от requests: 8Mi ≈ рабочий объём памяти приложения под
+            # нагрузкой, так что порог 80% (~6.4Mi) срабатывает до упора в лимит 30Mi
+            requests:
+              memory: 8Mi
+              cpu: 50m
+            limits:
+              memory: 30Mi

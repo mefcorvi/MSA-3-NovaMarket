@@ -1,0 +1,5 @@
+NAME                            READY   STATUS    RESTARTS   AGE     IP            NODE         NOMINATED NODE   READINESS GATES
+scaletestapp-784985fd78-8rbm7   1/1     Running   0          4m6s    10.244.0.12   novamarket   <none>           <none>
+scaletestapp-784985fd78-cdxgx   1/1     Running   0          6m55s   10.244.0.10   novamarket   <none>           <none>
+scaletestapp-784985fd78-n6rcn   1/1     Running   0          4m6s    10.244.0.13   novamarket   <none>           <none>
+scaletestapp-784985fd78-n9tvp   1/1     Running   0          5m6s    10.244.0.11   novamarket   <none>           <none>
