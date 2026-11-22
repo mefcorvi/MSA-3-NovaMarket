@@ -1,0 +1,39 @@
+@startuml saga-delivery-failed
+title Saga оформления заказа — не удалось создать заявку на доставку
+!include _participants.iuml
+!include _checkout-start.iuml
+
+inventory -->> payment : <b>StockReserved</b>
+inventory -->> order : <b>StockReserved</b>
+payment -> psp : Списание
+psp --> payment : Успех
+payment -->> order : <b>PaymentSucceeded</b>
+payment -->> inventory : <b>PaymentSucceeded</b>
+payment -->> delivery : <b>PaymentSucceeded</b>
+
+loop Повторы с экспоненциальной задержкой (до 30 мин)
+  delivery -> logistics : Создать заявку
+  logistics --> delivery : Таймаут / 5xx\n(или fallback от circuit breaker)
+end
+note right of delivery : Оплаченный заказ отменяем только\nкогда повторы исчерпаны: доставка\nневозможна (нет адреса в зоне, отказ провайдера)
+
+delivery -->> order : <b>DeliveryCreationFailed</b>
+delivery -->> payment : <b>DeliveryCreationFailed</b>
+delivery -->> inventory : <b>DeliveryCreationFailed</b>
+
+inventory -> inventory : Возвращает товар в остатки
+inventory -->> order : <b>StockReleased</b>
+
+payment -> psp : Возврат средств
+alt Возврат прошёл
+  psp --> payment : Успех
+  payment -->> order : <b>PaymentRefunded</b>
+  order -> order : Статус «Отменён, деньги возвращены»
+  order -->> notify : <b>OrderCancelled</b>
+  notify -> buyer : Push: «Доставка невозможна, деньги возвращены»
+else Возврат не прошёл
+  psp --> payment : Ошибка
+  payment -->> order : <b>RefundFailed</b>
+  order -> order : Статус «Отменён, возврат в обработке»,\nзадача в поддержку на ручной возврат
+end
+@enduml

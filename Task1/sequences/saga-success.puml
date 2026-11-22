@@ -1,0 +1,51 @@
+@startuml saga-success
+title Saga оформления заказа — успешный сценарий
+!include _participants.iuml
+!include _checkout-start.iuml
+
+inventory -> inventory : Проверяет остатки,\nрезервирует товары (TTL 15 мин)
+inventory -->> payment : <b>StockReserved</b>
+inventory -->> order : <b>StockReserved</b>
+
+alt Карта привязана
+  payment -> psp : Списание по токену карты
+  psp --> payment : Успех
+else Новая карта / другой способ оплаты
+  payment -> psp : Создаёт платёжную сессию
+  psp --> payment : paymentUrl
+  payment -->> order : <b>PaymentRequested</b> {paymentUrl}
+  order -> order : Статус «Ожидает оплаты»
+  app -> gw : GET /orders/{id}\n(или push)
+  gw -> order : GET /orders/{id}
+  order --> app : «Ожидает оплаты», paymentUrl
+  app -> psp : Переход на платёжную страницу
+  buyer -> psp : Вводит данные карты\n(опционально — привязать карту)
+  psp -> payment : Webhook: платёж успешен\n(+ токен карты)
+end
+
+payment -> payment : Фиксирует платёж + outbox
+payment -->> order : <b>PaymentSucceeded</b>
+payment -->> inventory : <b>PaymentSucceeded</b>
+payment -->> delivery : <b>PaymentSucceeded</b>
+order -> order : Статус «Оплачен и готовится к отправке»
+inventory -> inventory : Резерв → списание со склада
+
+delivery -> logistics : Создать заявку (адрес, получатель, товары)\nтаймаут 3 с, retry, circuit breaker
+logistics --> delivery : trackingNumber, ETA
+delivery -->> order : <b>DeliveryCreated</b>
+delivery -->> notify : <b>DeliveryCreated</b>
+order -> order : Сохраняет трек-номер и ETA
+notify -> seller : Push / e-mail: «Новый заказ — подготовьте к отправке»
+order -->> notify : <b>OrderStatusChanged</b>
+notify -> buyer : Push: «Заказ оплачен и готовится к отправке»
+
+== Отслеживание после завершения Saga ==
+logistics -> delivery : Webhook: передан в доставку
+delivery -->> order : <b>ShipmentHandedOver</b>
+order -> order : Статус «Передан в доставку»
+logistics -> delivery : Webhook: доставлен
+delivery -->> order : <b>ShipmentDelivered</b>
+order -> order : Статус «Доставлен»
+order -->> notify : <b>OrderStatusChanged</b>
+notify -> buyer : Push о смене статуса
+@enduml

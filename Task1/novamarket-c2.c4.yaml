@@ -1,0 +1,322 @@
+title: NovaMarket — C2, событийная архитектура (MVP)
+objects:
+  buyer:
+    kind: person
+    title: Покупатель
+    description: Выбирает товары, оформляет и оплачивает заказы, следит за их статусом
+    links:
+      - to: mobile-app
+        label: Каталог, корзина, заказы
+  seller:
+    kind: person
+    title: Продавец
+    description: Размещает товары, получает уведомления о заказах, собирает их к отправке
+    links:
+      - to: seller-portal
+        label: Товары и заказы
+  payment-gateway:
+    kind: external
+    title: Платёжный шлюз
+    description: Платёжная страница, списание по карте и по сохранённому токену, возвраты
+    links:
+      - to: payment-service
+        label: Результат платежа (webhook)
+        technology: HTTPS
+  logistics-provider:
+    kind: external
+    title: Логистический провайдер
+    description: Принимает заявки на доставку, выдаёт трек-номер и статусы доставки
+    links:
+      - to: delivery-service
+        label: Статусы доставки (webhook)
+        technology: HTTPS
+  push-provider:
+    kind: external
+    title: Push / e-mail провайдер
+    description: Доставляет push-уведомления и письма (FCM, APNs, SMTP)
+  novamarket:
+    kind: system
+    title: NovaMarket
+    description: Онлайн-маркетплейс в Kubernetes. Сервисы обмениваются событиями через Kafka (топик на домен, ключ — orderId/productId, у каждого сервиса своя consumer group); синхронные вызовы — только запросы клиентов
+    expanded: true
+    nested: layered
+    objects:
+      mobile-app:
+        kind: container
+        title: Мобильное приложение
+        technology: iOS / Android
+        description: Клиентский канал MVP для покупателя
+        links:
+          - to: api-gateway
+            label: REST API
+            technology: HTTPS
+          - to: payment-gateway
+            label: Переход на платёжную страницу
+            technology: HTTPS
+      seller-portal:
+        kind: container
+        title: Кабинет продавца
+        technology: SPA
+        description: Управление товарами и остатками, список заказов и их статусы
+        links:
+          - to: api-gateway
+            label: REST API
+            technology: HTTPS
+      api-gateway:
+        kind: container
+        title: API Gateway
+        technology: NGINX
+        description: Единая точка входа — маршрутизация, TLS, проверка JWT, rate limiting по каналам
+        links:
+          - to: catalog-service
+            label: Каталог, поиск, карточка товара
+            technology: HTTPS
+          - to: review-service
+            label: Отзывы
+            technology: HTTPS
+          - to: cart-service
+            label: Корзина
+            technology: HTTPS
+          - to: order-service
+            label: Оформление и статусы заказов
+            technology: HTTPS
+          - to: payment-service
+            label: Привязанные карты
+            technology: HTTPS
+      catalog-service:
+        kind: container
+        title: Catalog Service
+        technology: Go
+        description: Товары продавцов, цены, категории, поиск и фильтры. Хранит проекцию наличия и рейтинга из событий
+        links:
+          - to: catalog-db
+            label: Читает и пишет
+            technology: SQL
+          - to: catalog-search
+            label: Индексирует и ищет
+            technology: HTTPS
+          - to: catalog-events
+            label: ProductPublished, PriceChanged, ProductUnpublished
+            technology: Kafka
+            kind: async
+      catalog-db:
+        kind: database
+        title: Catalog DB
+        technology: PostgreSQL
+        description: Товары, цены, категории, проекция остатков и рейтинга
+      catalog-search:
+        kind: database
+        title: Поисковый индекс
+        technology: OpenSearch
+        description: Полнотекстовый поиск и фильтры по категории, цене, рейтингу и наличию
+      review-service:
+        kind: container
+        title: Review Service
+        technology: Go
+        description: Отзывы и оценки покупателей
+        links:
+          - to: review-db
+            label: Читает и пишет
+            technology: SQL
+          - to: review-events
+            label: ReviewPublished
+            technology: Kafka
+            kind: async
+      review-db:
+        kind: database
+        title: Review DB
+        technology: PostgreSQL
+      cart-service:
+        kind: container
+        title: Cart Service
+        technology: Go
+        description: Корзина покупателя с актуальными ценами
+        links:
+          - to: cart-store
+            label: Читает и пишет
+            technology: RESP
+      cart-store:
+        kind: database
+        title: Cart Store
+        technology: Redis
+        description: Корзины с TTL
+      order-service:
+        kind: container
+        title: Order Service
+        technology: Go
+        description: Создаёт заказ и ведёт его статус по событиям Saga и доставки. Отдаёт заказы покупателю и продавцу
+        links:
+          - to: order-db
+            label: Читает и пишет, outbox
+            technology: SQL
+          - to: cart-service
+            label: Снимок корзины при оформлении
+            technology: HTTPS
+          - to: order-events
+            label: OrderCreated, OrderStatusChanged, OrderCancelled
+            technology: Kafka
+            kind: async
+      order-db:
+        kind: database
+        title: Order DB
+        technology: PostgreSQL
+        description: Заказы, позиции, история статусов, outbox
+      inventory-service:
+        kind: container
+        title: Inventory Service
+        technology: Go
+        description: Остатки на складах продавцов и резервы под заказы
+        links:
+          - to: inventory-db
+            label: Читает и пишет, outbox
+            technology: SQL
+          - to: inventory-events
+            label: StockReserved, StockReservationFailed, StockReleased, StockChanged
+            technology: Kafka
+            kind: async
+      inventory-db:
+        kind: database
+        title: Inventory DB
+        technology: PostgreSQL
+        description: Остатки, резервы с TTL, outbox
+      payment-service:
+        kind: container
+        title: Payment Service
+        technology: Go
+        description: Платёжные сессии, автосписание по привязанной карте, возвраты
+        links:
+          - to: payment-db
+            label: Читает и пишет, outbox
+            technology: SQL
+          - to: payment-gateway
+            label: Создаёт платёж, списывает по токену, возвращает
+            technology: HTTPS
+          - to: payment-events
+            label: PaymentRequested, PaymentSucceeded, PaymentFailed, PaymentRefunded, RefundFailed
+            technology: Kafka
+            kind: async
+      payment-db:
+        kind: database
+        title: Payment DB
+        technology: PostgreSQL
+        description: Платежи, токены карт (без PAN), outbox
+      delivery-service:
+        kind: container
+        title: Delivery Service
+        technology: Go
+        description: Заявки на доставку, трек-номер, статусы от логистики
+        links:
+          - to: delivery-db
+            label: Читает и пишет, outbox
+            technology: SQL
+          - to: logistics-provider
+            label: Создаёт заявку на доставку
+            technology: HTTPS via NGINX proxy
+          - to: delivery-events
+            label: DeliveryCreated, DeliveryCreationFailed, ShipmentHandedOver, ShipmentDelivered
+            technology: Kafka
+            kind: async
+      delivery-db:
+        kind: database
+        title: Delivery DB
+        technology: PostgreSQL
+        description: Заявки, трек-номера, статусы, outbox
+      notification-service:
+        kind: container
+        title: Notification Service
+        technology: Go
+        description: Push и e-mail покупателю и продавцу по событиям заказа
+        links:
+          - to: push-provider
+            label: Отправляет уведомления
+            technology: HTTPS
+      catalog-events:
+        kind: queue
+        title: catalog-events
+        technology: Kafka topic
+        links:
+          - to: cart-service
+            label: PriceChanged, ProductUnpublished → обновить корзины
+            technology: Kafka
+            kind: async
+      review-events:
+        kind: queue
+        title: review-events
+        technology: Kafka topic
+        links:
+          - to: catalog-service
+            label: ReviewPublished → пересчитать рейтинг
+            technology: Kafka
+            kind: async
+      order-events:
+        kind: queue
+        title: order-events
+        technology: Kafka topic
+        links:
+          - to: inventory-service
+            label: OrderCreated → зарезервировать
+            technology: Kafka
+            kind: async
+          - to: cart-service
+            label: OrderCreated → очистить корзину
+            technology: Kafka
+            kind: async
+          - to: notification-service
+            label: OrderStatusChanged, OrderCancelled
+            technology: Kafka
+            kind: async
+      inventory-events:
+        kind: queue
+        title: inventory-events
+        technology: Kafka topic
+        links:
+          - to: payment-service
+            label: StockReserved → начать оплату
+            technology: Kafka
+            kind: async
+          - to: order-service
+            label: StockReserved, StockReservationFailed
+            technology: Kafka
+            kind: async
+          - to: catalog-service
+            label: StockChanged → обновить наличие
+            technology: Kafka
+            kind: async
+      payment-events:
+        kind: queue
+        title: payment-events
+        technology: Kafka topic
+        links:
+          - to: order-service
+            label: PaymentRequested, PaymentSucceeded, PaymentFailed, PaymentRefunded, RefundFailed
+            technology: Kafka
+            kind: async
+          - to: inventory-service
+            label: PaymentSucceeded → списать резерв; PaymentFailed → снять резерв
+            technology: Kafka
+            kind: async
+          - to: delivery-service
+            label: PaymentSucceeded → создать заявку
+            technology: Kafka
+            kind: async
+      delivery-events:
+        kind: queue
+        title: delivery-events
+        technology: Kafka topic
+        links:
+          - to: order-service
+            label: DeliveryCreated, ShipmentHandedOver, ShipmentDelivered, DeliveryCreationFailed
+            technology: Kafka
+            kind: async
+          - to: payment-service
+            label: DeliveryCreationFailed → вернуть деньги
+            technology: Kafka
+            kind: async
+          - to: inventory-service
+            label: DeliveryCreationFailed → снять резерв
+            technology: Kafka
+            kind: async
+          - to: notification-service
+            label: DeliveryCreated → продавцу собрать заказ; ShipmentHandedOver, ShipmentDelivered
+            technology: Kafka
+            kind: async

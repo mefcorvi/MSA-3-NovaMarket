@@ -1,0 +1,12 @@
+@startuml saga-stock-failed
+title Saga оформления заказа — товара нет в наличии
+!include _participants.iuml
+!include _checkout-start.iuml
+
+inventory -> inventory : Проверяет остатки:\nне хватает товара
+inventory -->> order : <b>StockReservationFailed</b> {недостающие позиции}
+order -> order : Статус «Отменён»\n(причина: нет в наличии)
+order -->> notify : <b>OrderCancelled</b>
+notify -> buyer : Push: «Товара нет в наличии, заказ отменён»
+note over payment, delivery : Деньги не списывались и резервов нет —\nкомпенсация не нужна
+@enduml
