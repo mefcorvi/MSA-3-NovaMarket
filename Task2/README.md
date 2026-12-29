@@ -4,7 +4,6 @@
 
 ![C2-диаграмма с историей заказов](novamarket-c2.png)
 
-- Исходник: [`novamarket-c2.c4.yaml`](novamarket-c2.c4.yaml) (формат fru-c4), интерактивная версия: [`novamarket-c2.html`](novamarket-c2.html).
 - Новые элементы отмечены тегом «new» и зелёным цветом.
 
 ## Что изменилось по сравнению с Task1

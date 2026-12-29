@@ -1,322 +1,556 @@
 title: NovaMarket — C2, событийная архитектура (MVP)
-objects:
-  buyer:
-    kind: person
-    title: Покупатель
-    description: Выбирает товары, оформляет и оплачивает заказы, следит за их статусом
-    links:
-      - to: mobile-app
-        label: Каталог, корзина, заказы
-  seller:
-    kind: person
-    title: Продавец
-    description: Размещает товары, получает уведомления о заказах, собирает их к отправке
-    links:
-      - to: seller-portal
-        label: Товары и заказы
-  payment-gateway:
-    kind: external
-    title: Платёжный шлюз
-    description: Платёжная страница, списание по карте и по сохранённому токену, возвраты
-    links:
-      - to: payment-service
-        label: Результат платежа (webhook)
-        technology: HTTPS
-  logistics-provider:
-    kind: external
-    title: Логистический провайдер
-    description: Принимает заявки на доставку, выдаёт трек-номер и статусы доставки
-    links:
-      - to: delivery-service
-        label: Статусы доставки (webhook)
-        technology: HTTPS
-  push-provider:
-    kind: external
-    title: Push / e-mail провайдер
-    description: Доставляет push-уведомления и письма (FCM, APNs, SMTP)
-  novamarket:
-    kind: system
-    title: NovaMarket
-    description: Онлайн-маркетплейс в Kubernetes. Сервисы обмениваются событиями через Kafka (топик на домен, ключ — orderId/productId, у каждого сервиса своя consumer group); синхронные вызовы — только запросы клиентов
-    expanded: true
-    nested: layered
+pages:
+  main:
+    name: Main
+    layout: manual
     objects:
-      mobile-app:
-        kind: container
-        title: Мобильное приложение
-        technology: iOS / Android
-        description: Клиентский канал MVP для покупателя
+      buyer:
+        kind: person
+        title: Покупатель
+        at: [ 0, 744 ]
+        description: Выбирает товары, оформляет и оплачивает заказы, следит за их статусом
         links:
-          - to: api-gateway
-            label: REST API
-            technology: HTTPS
-          - to: payment-gateway
-            label: Переход на платёжную страницу
-            technology: HTTPS
-      seller-portal:
-        kind: container
-        title: Кабинет продавца
-        technology: SPA
-        description: Управление товарами и остатками, список заказов и их статусы
+          - to: mobile-app
+            label: Каталог, корзина, заказы
+      seller:
+        kind: person
+        title: Продавец
+        at: [ 0, 552 ]
+        description: Размещает товары, получает уведомления о заказах, собирает их к отправке
         links:
-          - to: api-gateway
-            label: REST API
-            technology: HTTPS
-      api-gateway:
-        kind: container
-        title: API Gateway
-        technology: NGINX
-        description: Единая точка входа — маршрутизация, TLS, проверка JWT, rate limiting по каналам
-        links:
-          - to: catalog-service
-            label: Каталог, поиск, карточка товара
-            technology: HTTPS
-          - to: review-service
-            label: Отзывы
-            technology: HTTPS
-          - to: cart-service
-            label: Корзина
-            technology: HTTPS
-          - to: order-service
-            label: Оформление и статусы заказов
-            technology: HTTPS
-          - to: payment-service
-            label: Привязанные карты
-            technology: HTTPS
-      catalog-service:
-        kind: container
-        title: Catalog Service
-        technology: Go
-        description: Товары продавцов, цены, категории, поиск и фильтры. Хранит проекцию наличия и рейтинга из событий
-        links:
-          - to: catalog-db
-            label: Читает и пишет
-            technology: SQL
-          - to: catalog-search
-            label: Индексирует и ищет
-            technology: HTTPS
-          - to: catalog-events
-            label: ProductPublished, PriceChanged, ProductUnpublished
-            technology: Kafka
-            kind: async
-      catalog-db:
-        kind: database
-        title: Catalog DB
-        technology: PostgreSQL
-        description: Товары, цены, категории, проекция остатков и рейтинга
-      catalog-search:
-        kind: database
-        title: Поисковый индекс
-        technology: OpenSearch
-        description: Полнотекстовый поиск и фильтры по категории, цене, рейтингу и наличию
-      review-service:
-        kind: container
-        title: Review Service
-        technology: Go
-        description: Отзывы и оценки покупателей
-        links:
-          - to: review-db
-            label: Читает и пишет
-            technology: SQL
-          - to: review-events
-            label: ReviewPublished
-            technology: Kafka
-            kind: async
-      review-db:
-        kind: database
-        title: Review DB
-        technology: PostgreSQL
-      cart-service:
-        kind: container
-        title: Cart Service
-        technology: Go
-        description: Корзина покупателя с актуальными ценами
-        links:
-          - to: cart-store
-            label: Читает и пишет
-            technology: RESP
-      cart-store:
-        kind: database
-        title: Cart Store
-        technology: Redis
-        description: Корзины с TTL
-      order-service:
-        kind: container
-        title: Order Service
-        technology: Go
-        description: Создаёт заказ и ведёт его статус по событиям Saga и доставки. Отдаёт заказы покупателю и продавцу
-        links:
-          - to: order-db
-            label: Читает и пишет, outbox
-            technology: SQL
-          - to: cart-service
-            label: Снимок корзины при оформлении
-            technology: HTTPS
-          - to: order-events
-            label: OrderCreated, OrderStatusChanged, OrderCancelled
-            technology: Kafka
-            kind: async
-      order-db:
-        kind: database
-        title: Order DB
-        technology: PostgreSQL
-        description: Заказы, позиции, история статусов, outbox
-      inventory-service:
-        kind: container
-        title: Inventory Service
-        technology: Go
-        description: Остатки на складах продавцов и резервы под заказы
-        links:
-          - to: inventory-db
-            label: Читает и пишет, outbox
-            technology: SQL
-          - to: inventory-events
-            label: StockReserved, StockReservationFailed, StockReleased, StockChanged
-            technology: Kafka
-            kind: async
-      inventory-db:
-        kind: database
-        title: Inventory DB
-        technology: PostgreSQL
-        description: Остатки, резервы с TTL, outbox
-      payment-service:
-        kind: container
-        title: Payment Service
-        technology: Go
-        description: Платёжные сессии, автосписание по привязанной карте, возвраты
-        links:
-          - to: payment-db
-            label: Читает и пишет, outbox
-            technology: SQL
-          - to: payment-gateway
-            label: Создаёт платёж, списывает по токену, возвращает
-            technology: HTTPS
-          - to: payment-events
-            label: PaymentRequested, PaymentSucceeded, PaymentFailed, PaymentRefunded, RefundFailed
-            technology: Kafka
-            kind: async
-      payment-db:
-        kind: database
-        title: Payment DB
-        technology: PostgreSQL
-        description: Платежи, токены карт (без PAN), outbox
-      delivery-service:
-        kind: container
-        title: Delivery Service
-        technology: Go
-        description: Заявки на доставку, трек-номер, статусы от логистики
-        links:
-          - to: delivery-db
-            label: Читает и пишет, outbox
-            technology: SQL
-          - to: logistics-provider
-            label: Создаёт заявку на доставку
-            technology: HTTPS via NGINX proxy
-          - to: delivery-events
-            label: DeliveryCreated, DeliveryCreationFailed, ShipmentHandedOver, ShipmentDelivered
-            technology: Kafka
-            kind: async
-      delivery-db:
-        kind: database
-        title: Delivery DB
-        technology: PostgreSQL
-        description: Заявки, трек-номера, статусы, outbox
-      notification-service:
-        kind: container
-        title: Notification Service
-        technology: Go
-        description: Push и e-mail покупателю и продавцу по событиям заказа
-        links:
-          - to: push-provider
-            label: Отправляет уведомления
-            technology: HTTPS
-      catalog-events:
-        kind: queue
-        title: catalog-events
-        technology: Kafka topic
-        links:
-          - to: cart-service
-            label: PriceChanged, ProductUnpublished → обновить корзины
-            technology: Kafka
-            kind: async
-      review-events:
-        kind: queue
-        title: review-events
-        technology: Kafka topic
-        links:
-          - to: catalog-service
-            label: ReviewPublished → пересчитать рейтинг
-            technology: Kafka
-            kind: async
-      order-events:
-        kind: queue
-        title: order-events
-        technology: Kafka topic
-        links:
-          - to: inventory-service
-            label: OrderCreated → зарезервировать
-            technology: Kafka
-            kind: async
-          - to: cart-service
-            label: OrderCreated → очистить корзину
-            technology: Kafka
-            kind: async
-          - to: notification-service
-            label: OrderStatusChanged, OrderCancelled
-            technology: Kafka
-            kind: async
-      inventory-events:
-        kind: queue
-        title: inventory-events
-        technology: Kafka topic
+          - to: seller-portal
+            label: Товары и заказы
+      payment-gateway:
+        kind: external
+        title: Платёжный шлюз
+        at: [ 0, 1176 ]
+        description: Платёжная страница, списание по карте и по сохранённому токену, возвраты
         links:
           - to: payment-service
-            label: StockReserved → начать оплату
-            technology: Kafka
-            kind: async
-          - to: order-service
-            label: StockReserved, StockReservationFailed
-            technology: Kafka
-            kind: async
-          - to: catalog-service
-            label: StockChanged → обновить наличие
-            technology: Kafka
-            kind: async
-      payment-events:
-        kind: queue
-        title: payment-events
-        technology: Kafka topic
+            label: Результат платежа (webhook)
+            technology: HTTPS
+      logistics-provider:
+        kind: external
+        title: Логистический провайдер
+        at: [ 936, 2064 ]
+        description: Принимает заявки на доставку, выдаёт трек-номер и статусы доставки
         links:
-          - to: order-service
-            label: PaymentRequested, PaymentSucceeded, PaymentFailed, PaymentRefunded, RefundFailed
-            technology: Kafka
-            kind: async
-          - to: inventory-service
-            label: PaymentSucceeded → списать резерв; PaymentFailed → снять резерв
-            technology: Kafka
-            kind: async
           - to: delivery-service
-            label: PaymentSucceeded → создать заявку
-            technology: Kafka
-            kind: async
-      delivery-events:
-        kind: queue
-        title: delivery-events
-        technology: Kafka topic
-        links:
-          - to: order-service
-            label: DeliveryCreated, ShipmentHandedOver, ShipmentDelivered, DeliveryCreationFailed
-            technology: Kafka
-            kind: async
-          - to: payment-service
-            label: DeliveryCreationFailed → вернуть деньги
-            technology: Kafka
-            kind: async
-          - to: inventory-service
-            label: DeliveryCreationFailed → снять резерв
-            technology: Kafka
-            kind: async
-          - to: notification-service
-            label: DeliveryCreated → продавцу собрать заказ; ShipmentHandedOver, ShipmentDelivered
-            technology: Kafka
-            kind: async
+            label: Статусы доставки (webhook)
+            technology: HTTPS
+      push-provider:
+        kind: external
+        title: Push / e-mail провайдер
+        at: [ 1224, 2064 ]
+        description: Доставляет push-уведомления и письма (FCM, APNs, SMTP)
+      novamarket:
+        kind: system
+        title: NovaMarket
+        at: [ 384, 0 ]
+        expanded: true
+        nested: manual
+        description: Онлайн-маркетплейс в Kubernetes. Сервисы обмениваются событиями через Kafka (топик на домен, ключ — orderId/productId, у каждого сервиса своя consumer group); синхронные вызовы — только запросы клиентов
+        objects:
+          mobile-app:
+            kind: container
+            title: Мобильное приложение
+            at: [ -192, 1440 ]
+            technology: iOS / Android
+            description: Клиентский канал MVP для покупателя
+            links:
+              - to: api-gateway
+                label: REST API
+                technology: HTTPS
+              - to: payment-gateway
+                label: Переход на платёжную страницу
+                technology: HTTPS
+          seller-portal:
+            kind: container
+            title: Кабинет продавца
+            at: [ -144, 1008 ]
+            technology: SPA
+            description: Управление товарами и остатками, список заказов и их статусы
+            links:
+              - to: api-gateway
+                label: REST API
+                technology: HTTPS
+          api-gateway:
+            kind: container
+            title: API Gateway
+            at: [ -48, 1224 ]
+            technology: NGINX
+            description: Единая точка входа — маршрутизация, TLS, проверка JWT, rate limiting по каналам
+            links:
+              - to: catalog-service
+                label: Каталог, поиск, карточка товара
+                technology: HTTPS
+              - to: review-service
+                label: Отзывы
+                technology: HTTPS
+              - to: cart-service
+                label: Корзина
+                technology: HTTPS
+              - to: order-service
+                label: Оформление и статусы заказов
+                technology: HTTPS
+              - to: payment-service
+                label: Привязанные карты
+                technology: HTTPS
+          catalog-service:
+            kind: container
+            title: Catalog Service
+            at: [ 72, 960 ]
+            technology: Go
+            description: Товары продавцов, цены, категории, поиск и фильтры. Хранит проекцию наличия и рейтинга из событий
+            links:
+              - to: catalog-db
+                label: Читает и пишет
+                technology: SQL
+              - to: catalog-search
+                label: Индексирует и ищет
+                technology: HTTPS
+              - to: catalog-events
+                kind: async
+                label: ProductPublished, PriceChanged, ProductUnpublished
+                technology: Kafka
+          catalog-db:
+            kind: database
+            title: Catalog DB
+            at: [ 192, 1128 ]
+            technology: PostgreSQL
+            description: Товары, цены, категории, проекция остатков и рейтинга
+          catalog-search:
+            kind: database
+            title: Поисковый индекс
+            at: [ 144, 792 ]
+            technology: OpenSearch
+            description: Полнотекстовый поиск и фильтры по категории, цене, рейтингу и наличию
+          review-service:
+            kind: container
+            title: Review Service
+            at: [ -72, 792 ]
+            technology: Go
+            description: Отзывы и оценки покупателей
+            links:
+              - to: review-db
+                label: Читает и пишет
+                technology: SQL
+              - to: review-events
+                kind: async
+                label: ReviewPublished
+                technology: Kafka
+          review-db:
+            kind: database
+            title: Review DB
+            at: [ -72, 480 ]
+            technology: PostgreSQL
+          cart-service:
+            kind: container
+            title: Cart Service
+            at: [ 648, 1224 ]
+            technology: Go
+            description: Корзина покупателя с актуальными ценами
+            links:
+              - to: cart-store
+                label: Читает и пишет
+                technology: RESP
+          cart-store:
+            kind: database
+            title: Cart Store
+            at: [ 792, 1032 ]
+            technology: Redis
+            description: Корзины с TTL
+          order-service:
+            kind: container
+            title: Order Service
+            at: [ 192, 1512 ]
+            technology: Go
+            description: Создаёт заказ и ведёт его статус по событиям Saga и доставки. Отдаёт заказы покупателю и продавцу
+            links:
+              - to: order-db
+                label: Читает и пишет, outbox
+                technology: SQL
+              - to: cart-service
+                label: Снимок корзины при оформлении
+                technology: HTTPS
+              - to: order-events
+                kind: async
+                label: OrderCreated, OrderStatusChanged, OrderCancelled
+                technology: Kafka
+          order-db:
+            kind: database
+            title: Order DB
+            at: [ 192, 1320 ]
+            technology: PostgreSQL
+            description: Заказы, позиции, история статусов, outbox
+          inventory-service:
+            kind: container
+            title: Inventory Service
+            at: [ 648, 1680 ]
+            technology: Go
+            description: Остатки на складах продавцов и резервы под заказы
+            links:
+              - to: inventory-db
+                label: Читает и пишет, outbox
+                technology: SQL
+              - to: inventory-events
+                kind: async
+                label: StockReserved, StockReservationFailed, StockReleased, StockChanged
+                technology: Kafka
+          inventory-db:
+            kind: database
+            title: Inventory DB
+            at: [ 576, 1512 ]
+            technology: PostgreSQL
+            description: Остатки, резервы с TTL, outbox
+          payment-service:
+            kind: container
+            title: Payment Service
+            at: [ -120, 1944 ]
+            technology: Go
+            description: Платёжные сессии, автосписание по привязанной карте, возвраты
+            links:
+              - to: payment-db
+                label: Читает и пишет, outbox
+                technology: SQL
+              - to: payment-gateway
+                label: Создаёт платёж, списывает по токену, возвращает
+                technology: HTTPS
+              - to: payment-events
+                kind: async
+                label: PaymentRequested, PaymentSucceeded, PaymentFailed, PaymentRefunded, RefundFailed
+                technology: Kafka
+          payment-db:
+            kind: database
+            title: Payment DB
+            at: [ -192, 1704 ]
+            technology: PostgreSQL
+            description: Платежи, токены карт (без PAN), outbox
+          delivery-service:
+            kind: container
+            title: Delivery Service
+            at: [ 432, 2280 ]
+            technology: Go
+            description: Заявки на доставку, трек-номер, статусы от логистики
+            links:
+              - to: delivery-db
+                label: Читает и пишет, outbox
+                technology: SQL
+              - to: logistics-provider
+                label: Создаёт заявку на доставку
+                technology: HTTPS via NGINX proxy
+              - to: delivery-events
+                kind: async
+                label: DeliveryCreated, DeliveryCreationFailed, ShipmentHandedOver, ShipmentDelivered
+                technology: Kafka
+          delivery-db:
+            kind: database
+            title: Delivery DB
+            at: [ 216, 2112 ]
+            technology: PostgreSQL
+            description: Заявки, трек-номера, статусы, outbox
+          notification-service:
+            kind: container
+            title: Notification Service
+            at: [ 792, 1800 ]
+            technology: Go
+            description: Push и e-mail покупателю и продавцу по событиям заказа
+            links:
+              - to: push-provider
+                label: Отправляет уведомления
+                technology: HTTPS
+          catalog-events:
+            kind: queue
+            title: catalog-events
+            at: [ 648, 912 ]
+            technology: Kafka topic
+            links:
+              - to: cart-service
+                kind: async
+                label: PriceChanged, ProductUnpublished → обновить корзины
+                technology: Kafka
+          review-events:
+            kind: queue
+            title: review-events
+            at: [ 24, 624 ]
+            technology: Kafka topic
+            links:
+              - to: catalog-service
+                kind: async
+                label: ReviewPublished → пересчитать рейтинг
+                technology: Kafka
+          order-events:
+            kind: queue
+            title: order-events
+            at: [ 792, 1392 ]
+            technology: Kafka topic
+            links:
+              - to: inventory-service
+                kind: async
+                label: OrderCreated → зарезервировать
+                technology: Kafka
+              - to: cart-service
+                kind: async
+                label: OrderCreated → очистить корзину
+                technology: Kafka
+              - to: notification-service
+                kind: async
+                label: OrderStatusChanged, OrderCancelled
+                technology: Kafka
+          inventory-events:
+            kind: queue
+            title: inventory-events
+            at: [ 48, 1704 ]
+            technology: Kafka topic
+            links:
+              - to: payment-service
+                kind: async
+                label: StockReserved → начать оплату
+                technology: Kafka
+              - to: order-service
+                kind: async
+                label: StockReserved, StockReservationFailed
+                technology: Kafka
+              - to: catalog-service
+                kind: async
+                label: StockChanged → обновить наличие
+                technology: Kafka
+          payment-events:
+            kind: queue
+            title: payment-events
+            at: [ 360, 1848 ]
+            technology: Kafka topic
+            links:
+              - to: order-service
+                kind: async
+                label: PaymentRequested, PaymentSucceeded, PaymentFailed, PaymentRefunded, RefundFailed
+                technology: Kafka
+              - to: inventory-service
+                kind: async
+                label: PaymentSucceeded → списать резерв; PaymentFailed → снять резерв
+                technology: Kafka
+              - to: delivery-service
+                kind: async
+                label: PaymentSucceeded → создать заявку
+                technology: Kafka
+          delivery-events:
+            kind: queue
+            title: delivery-events
+            at: [ 552, 2064 ]
+            technology: Kafka topic
+            links:
+              - to: order-service
+                kind: async
+                label: DeliveryCreated, ShipmentHandedOver, ShipmentDelivered, DeliveryCreationFailed
+                technology: Kafka
+              - to: payment-service
+                kind: async
+                label: DeliveryCreationFailed → вернуть деньги
+                technology: Kafka
+              - to: inventory-service
+                kind: async
+                label: DeliveryCreationFailed → снять резерв
+                technology: Kafka
+              - to: notification-service
+                kind: async
+                label: DeliveryCreated → продавцу собрать заказ; ShipmentHandedOver, ShipmentDelivered
+                technology: Kafka
+sequences:
+  saga-success:
+    name: Saga оформления заказа — успешный сценарий
+    description: Оплата привязанной картой или через платёжную страницу, создание доставки, отслеживание до «Доставлен»
+    steps:
+      - buyer#1 -> mobile-app#1: Подтверждает заказ
+        note: Адрес, способ доставки, способ оплаты
+      - mobile-app#1 -> api-gateway#1: POST /orders
+        note: С заголовком Idempotency-Key
+      - api-gateway#1 -> order-service#1: POST /orders
+      - order-service#1 -> cart-service#1: GET /carts/{buyerId}
+      - cart-service#1 --> order-service#2: Позиции и цены
+      - order-service#2 -> order-service#3: Сохраняет заказ (CREATED) + outbox
+      - order-service#3 --> api-gateway#2: 202 Accepted {orderId}
+      - api-gateway#2 --> mobile-app#2: 202 Accepted {orderId}
+      - mobile-app#2 ..> order-service#4
+      - order-service#4 ~> cart-service#2: OrderCreated
+      - cart-service#2 -> cart-service#3: Очищает корзину
+      - cart-service#3 ..> order-service#5
+      - order-service#5 ~> inventory-service#1: OrderCreated
+      - inventory-service#1 -> inventory-service#2: Проверяет остатки, резервирует товары (TTL 15 мин)
+      - inventory-service#2 ~> order-service#6: StockReserved
+      - order-service#6 ..> inventory-service#3
+      - inventory-service#3 ~> payment-service#1: StockReserved
+      - payment-service#1 ..> choice-1
+      - gate: Карта привязана?
+        id: choice-1
+      - choice-1 ..> payment-service#2: карта привязана
+      - payment-service#2 -> payment-gateway#1: Списание по токену карты
+      - payment-gateway#1 --> payment-service#3: Успех
+      - choice-1 ..> payment-service#4: новая карта или другой способ оплаты
+      - payment-service#4 -> payment-gateway#2: Создаёт платёжную сессию
+      - payment-gateway#2 --> payment-service#5: paymentUrl
+      - payment-service#5 ~> order-service#7: PaymentRequested {paymentUrl}
+      - order-service#7 -> order-service#8: Статус «Ожидает оплаты»
+      - order-service#8 ..> mobile-app#3
+      - mobile-app#3 -> api-gateway#3: GET /orders/{id}
+        note: Или push
+      - api-gateway#3 -> order-service#9: GET /orders/{id}
+      - order-service#9 --> api-gateway#4: «Ожидает оплаты», paymentUrl
+      - api-gateway#4 --> mobile-app#4: «Ожидает оплаты», paymentUrl
+      - mobile-app#4 -> payment-gateway#3: Переход на платёжную страницу
+      - payment-gateway#3 ..> buyer#2
+      - buyer#2 -> payment-gateway#4: Вводит данные карты
+        note: Опционально — привязать карту
+      - payment-gateway#4 -> payment-service#6: "Webhook: платёж успешен (+ токен карты)"
+      - payment-service#3 ..> payment-service#7
+      - payment-service#6 ..> payment-service#7
+      - payment-service#7 -> payment-service#8: Фиксирует платёж + outbox
+      - payment-service#8 ~> order-service#10: PaymentSucceeded
+      - order-service#10 -> order-service#11: Статус «Оплачен и готовится к отправке»
+      - order-service#11 ..> payment-service#9
+      - payment-service#9 ~> inventory-service#4: PaymentSucceeded
+      - inventory-service#4 -> inventory-service#5: Резерв → списание со склада
+      - inventory-service#5 ..> payment-service#10
+      - payment-service#10 ~> delivery-service#1: PaymentSucceeded
+      - delivery-service#1 -> logistics-provider#1: Создать заявку (адрес, получатель, товары)
+        note: Таймаут 3 с, retry, circuit breaker
+      - logistics-provider#1 --> delivery-service#2: trackingNumber, ETA
+      - delivery-service#2 ~> notification-service#1: DeliveryCreated
+      - notification-service#1 -> seller#1: "Push / e-mail: «Новый заказ — подготовьте к отправке»"
+      - seller#1 ..> delivery-service#3
+      - delivery-service#3 ~> order-service#12: DeliveryCreated
+      - order-service#12 -> order-service#13: Сохраняет трек-номер и ETA
+      - order-service#13 ~> notification-service#2: OrderStatusChanged
+      - notification-service#2 -> buyer#3: "Push: «Заказ оплачен и готовится к отправке»"
+      - buyer#3 ..> logistics-provider#2
+      - logistics-provider#2 -> delivery-service#4: "Webhook: передан в доставку"
+        note: Отслеживание после завершения Saga
+      - delivery-service#4 ~> order-service#14: ShipmentHandedOver
+      - order-service#14 -> order-service#15: Статус «Передан в доставку»
+      - order-service#15 ..> logistics-provider#3
+      - logistics-provider#3 -> delivery-service#5: "Webhook: доставлен"
+      - delivery-service#5 ~> order-service#16: ShipmentDelivered
+      - order-service#16 -> order-service#17: Статус «Доставлен»
+      - order-service#17 ~> notification-service#3: OrderStatusChanged
+      - notification-service#3 -> buyer#4: Push о смене статуса
+  saga-stock-failed:
+    name: Saga оформления заказа — товара нет в наличии
+    description: Деньги не списывались и резервов нет — компенсация не нужна
+    steps:
+      - buyer#1 -> mobile-app#1: Подтверждает заказ
+        note: Адрес, способ доставки, способ оплаты
+      - mobile-app#1 -> api-gateway#1: POST /orders
+        note: С заголовком Idempotency-Key
+      - api-gateway#1 -> order-service#1: POST /orders
+      - order-service#1 -> cart-service#1: GET /carts/{buyerId}
+      - cart-service#1 --> order-service#2: Позиции и цены
+      - order-service#2 -> order-service#3: Сохраняет заказ (CREATED) + outbox
+      - order-service#3 --> api-gateway#2: 202 Accepted {orderId}
+      - api-gateway#2 --> mobile-app#2: 202 Accepted {orderId}
+      - mobile-app#2 ..> order-service#4
+      - order-service#4 ~> cart-service#2: OrderCreated
+      - cart-service#2 -> cart-service#3: Очищает корзину
+      - cart-service#3 ..> order-service#5
+      - order-service#5 ~> inventory-service#1: OrderCreated
+      - inventory-service#1 -> inventory-service#2: "Проверяет остатки: не хватает товара"
+      - inventory-service#2 ~> order-service#6: StockReservationFailed {недостающие позиции}
+      - order-service#6 -> order-service#7: Статус «Отменён» (нет в наличии)
+      - order-service#7 ~> notification-service#1: OrderCancelled
+      - notification-service#1 -> buyer#2: "Push: «Товара нет в наличии, заказ отменён»"
+  saga-payment-failed:
+    name: Saga оформления заказа — оплата отклонена или не завершена
+    description: Снимаем резерв, отменяем заказ
+    steps:
+      - buyer#1 -> mobile-app#1: Подтверждает заказ
+        note: Адрес, способ доставки, способ оплаты
+      - mobile-app#1 -> api-gateway#1: POST /orders
+        note: С заголовком Idempotency-Key
+      - api-gateway#1 -> order-service#1: POST /orders
+      - order-service#1 -> cart-service#1: GET /carts/{buyerId}
+      - cart-service#1 --> order-service#2: Позиции и цены
+      - order-service#2 -> order-service#3: Сохраняет заказ (CREATED) + outbox
+      - order-service#3 --> api-gateway#2: 202 Accepted {orderId}
+      - api-gateway#2 --> mobile-app#2: 202 Accepted {orderId}
+      - mobile-app#2 ..> order-service#4
+      - order-service#4 ~> cart-service#2: OrderCreated
+      - cart-service#2 -> cart-service#3: Очищает корзину
+      - cart-service#3 ..> order-service#5
+      - order-service#5 ~> inventory-service#1: OrderCreated
+      - inventory-service#1 -> inventory-service#2: Проверяет остатки, резервирует товары (TTL 15 мин)
+      - inventory-service#2 ~> order-service#6: StockReserved
+      - order-service#6 ..> inventory-service#3
+      - inventory-service#3 ~> payment-service#1: StockReserved
+      - payment-service#1 -> payment-gateway#1: Списание по токену / платёжная сессия
+      - payment-gateway#1 ..> choice-1
+      - gate: Чем закончилась оплата?
+        id: choice-1
+      - choice-1 ..> payment-gateway#2: банк отклонил платёж
+      - payment-gateway#2 -> payment-service#2: Отказ (например, недостаточно средств)
+      - choice-1 ..> payment-service#3: покупатель не оплатил за 15 мин
+      - payment-service#3 -> payment-service#4: Таймер сессии истёк, сессия отменена в шлюзе
+      - payment-service#2 ..> payment-service#5
+      - payment-service#4 ..> payment-service#5
+      - payment-service#5 -> payment-service#6: Фиксирует отказ + outbox
+      - payment-service#6 ~> order-service#7: PaymentFailed {reason}
+      - order-service#7 ..> payment-service#7
+      - payment-service#7 ~> inventory-service#4: PaymentFailed {reason}
+      - inventory-service#4 -> inventory-service#5: Снимает резерв
+      - inventory-service#5 ~> order-service#8: StockReleased
+      - order-service#8 -> order-service#9: Статус «Отменён» (оплата не прошла)
+      - order-service#9 ~> notification-service#1: OrderCancelled
+      - notification-service#1 -> buyer#2: "Push: «Оплата не прошла, заказ отменён»"
+  saga-delivery-failed:
+    name: Saga оформления заказа — не удалось создать заявку на доставку
+    description: Повторы, затем возврат денег и товара; неудачный возврат уходит в поддержку
+    steps:
+      - buyer#1 -> mobile-app#1: Подтверждает заказ
+        note: Адрес, способ доставки, способ оплаты
+      - mobile-app#1 -> api-gateway#1: POST /orders
+        note: С заголовком Idempotency-Key
+      - api-gateway#1 -> order-service#1: POST /orders
+      - order-service#1 -> cart-service#1: GET /carts/{buyerId}
+      - cart-service#1 --> order-service#2: Позиции и цены
+      - order-service#2 -> order-service#3: Сохраняет заказ (CREATED) + outbox
+      - order-service#3 --> api-gateway#2: 202 Accepted {orderId}
+      - api-gateway#2 --> mobile-app#2: 202 Accepted {orderId}
+      - mobile-app#2 ..> order-service#4
+      - order-service#4 ~> cart-service#2: OrderCreated
+      - cart-service#2 -> cart-service#3: Очищает корзину
+      - cart-service#3 ..> order-service#5
+      - order-service#5 ~> inventory-service#1: OrderCreated
+      - inventory-service#1 -> inventory-service#2: Проверяет остатки, резервирует товары (TTL 15 мин)
+      - inventory-service#2 ~> order-service#6: StockReserved
+      - order-service#6 ..> inventory-service#3
+      - inventory-service#3 ~> payment-service#1: StockReserved
+      - payment-service#1 -> payment-gateway#1: Списание
+      - payment-gateway#1 --> payment-service#2: Успех
+      - payment-service#2 ~> order-service#7: PaymentSucceeded
+      - order-service#7 ..> payment-service#3
+      - payment-service#3 ~> inventory-service#4: PaymentSucceeded
+      - inventory-service#4 ..> payment-service#4
+      - payment-service#4 ~> delivery-service#1: PaymentSucceeded
+      - loop: повторы с экспоненциальной задержкой (до 30 мин)
+        steps:
+          - delivery-service#1 -> logistics-provider#1: Создать заявку
+          - logistics-provider#1 --> delivery-service#2: Таймаут / 5xx или fallback от circuit breaker
+      - delivery-service#2 ~> order-service#8: DeliveryCreationFailed
+        note: "Оплаченный заказ отменяем, только когда повторы исчерпаны: доставка невозможна"
+      - order-service#8 ..> delivery-service#3
+      - delivery-service#3 ~> inventory-service#5: DeliveryCreationFailed
+      - inventory-service#5 -> inventory-service#6: Возвращает товар в остатки
+      - inventory-service#6 ~> order-service#9: StockReleased
+      - order-service#9 ..> delivery-service#4
+      - delivery-service#4 ~> payment-service#5: DeliveryCreationFailed
+      - payment-service#5 -> payment-gateway#2: Возврат средств
+      - payment-gateway#2 ..> choice-1
+      - gate: Возврат прошёл?
+        id: choice-1
+      - choice-1 ..> payment-gateway#3: возврат прошёл
+      - payment-gateway#3 --> payment-service#6: Успех
+      - payment-service#6 ~> order-service#10: PaymentRefunded
+      - order-service#10 -> order-service#11: Статус «Отменён, деньги возвращены»
+      - order-service#11 ~> notification-service#1: OrderCancelled
+      - notification-service#1 -> buyer#2: "Push: «Доставка невозможна, деньги возвращены»"
+      - choice-1 ..> payment-gateway#4: возврат не прошёл
+      - payment-gateway#4 --> payment-service#7: Ошибка
+      - payment-service#7 ~> order-service#12: RefundFailed
+      - order-service#12 -> order-service#13: Статус «Отменён, возврат в обработке», задача в поддержку

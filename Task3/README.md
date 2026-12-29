@@ -9,7 +9,7 @@
 | [`hpa.yaml`](hpa.yaml) | HPA `autoscaling/v2`: память, **80%** утилизации, 1–10 реплик |
 | [`locustfile.py`](locustfile.py) | Сценарий нагрузки из задания |
 
-**Почему request 8Mi.** HPA считает утилизацию памяти от `requests`, а не от `limits`. Приложение в покое занимает ~1–2Mi, под нагрузкой самый нагруженный под доходил до 20Mi. В пробном прогоне с request 20Mi утилизация поднялась только до 38%, и порог 80% не срабатывал. С request 8Mi порог 80% (~6,4Mi в среднем на под) срабатывает заметно раньше, чем под упирается в лимит 30Mi и получает OOMKill.
+**Почему request 8Mi.** HPA считает утилизацию памяти от `requests`, а не от `limits`. Приложение в покое занимает ~1–2Мб, под нагрузкой самый нагруженный под доходил до 20Мб. В тестовом запуске с request 20Мб утилизация поднялась только до 38%, и порог 80% не срабатывал. С request 8Мб порог 80% (~6,4Мб в среднем на под) срабатывает заметно раньше, чем под упирается в лимит 30Мб и получает OOMKill.
 
 ## Как запускалось
 
@@ -18,20 +18,9 @@ minikube start --driver=podman --container-runtime=containerd
 minikube addons enable metrics-server
 minikube addons enable dashboard
 kubectl apply -f deployment.yaml -f service.yaml -f hpa.yaml
-minikube service scaletestapp --url          # адрес для locust
+minikube service scaletestapp --url
 locust -f locustfile.py --headless -H <url> -u 500 -r 10 -t 6m --csv results/locust
 ```
-
-> **Особенность локального стенда.** Образ `ghcr.io/yandex-practicum/scaletestapp:latest` собран только под amd64, а стенд — Mac на arm64. Под эмуляцией QEMU Go-приложение падало с `SIGSEGV`. Поэтому для прогона образ собран из [официальных исходников](https://github.com/Yandex-Practicum/scaletestapp) под arm64 с локальным тегом и подставлен в кластер:
->
-> ```sh
-> minikube image build -t localhost/scaletestapp:arm64-local <путь к исходникам>
-> kubectl set image deploy/scaletestapp scaletestapp=localhost/scaletestapp:arm64-local
-> kubectl patch deploy scaletestapp --type=json \
->   -p='[{"op":"replace","path":"/spec/template/spec/containers/0/imagePullPolicy","value":"IfNotPresent"}]'
-> ```
->
-> Манифест в репозитории ссылается на официальный образ и на amd64-кластере работает без этих шагов.
 
 ## Результаты
 
