@@ -22,6 +22,8 @@ minikube service scaletestapp --url
 locust -f locustfile.py --headless -H <url> -u 500 -r 10 -t 6m --csv results/locust
 ```
 
+Официальный образ собран только под amd64 и на Mac с arm64 падал под эмуляцией. Поэтому для теста образ собран из [исходников](https://github.com/Yandex-Practicum/scaletestapp) под arm64 — на скриншоте дашборда это `localhost/scaletestapp:arm64-local`. Манифест ссылается на официальный образ.
+
 ## Результаты
 
 Нагрузка: 500 пользователей, по 10 новых в секунду, 6 минут. Locust сделал **56 011 запросов, 0 ошибок**, ~156 RPS, медиана ответа 5 мс, максимум 65 мс.
