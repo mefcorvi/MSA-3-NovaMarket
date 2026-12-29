@@ -15,7 +15,7 @@
 | Review Service | Отзывы и оценки | PostgreSQL | `review-events` | — |
 | Cart Service | Корзина с актуальными ценами | Redis | — | `catalog-events`, `order-events` (очистка корзины) |
 | Order Service | Создание заказа, статус заказа по событиям Saga и доставки, заказы покупателя и продавца | PostgreSQL | `order-events` | `inventory-events`, `payment-events`, `delivery-events` |
-| Inventory Service | Остатки и резервы под заказы | PostgreSQL | `inventory-events` | `order-events`, `payment-events`, `delivery-events` |
+| Inventory Service | Остатки, которые продавец меняет в своём кабинете, и резервы под заказы | PostgreSQL | `inventory-events` | `order-events`, `payment-events`, `delivery-events` |
 | Payment Service | Платёжные сессии, автосписание по привязанной карте, возвраты | PostgreSQL | `payment-events` | `inventory-events`, `delivery-events` |
 | Delivery Service | Заявки в логистику, трек-номер, статусы доставки | PostgreSQL | `delivery-events` | `payment-events` |
 | Notification Service | Push и e-mail покупателю и продавцу | — | — | `order-events`, `delivery-events` |
@@ -47,8 +47,12 @@
 | Ошибка создания заявки на доставку | failure | `DeliveryCreationFailed` | Delivery | Order, Payment, Inventory |
 | Возврат средств | compensation | `PaymentRefunded` | Payment | Order |
 | Ошибка возврата средств | failure | `RefundFailed` | Payment | Order |
-| Отмена заказа | compensation | `OrderCancelled` | Order | Notification |
+| Отмена заказа, в том числе после `RefundFailed` | compensation | `OrderCancelled` | Order | Notification |
 | Смена статуса заказа | domain | `OrderStatusChanged` | Order | Notification |
+
+**Резерв и оплата.** У резерва нет своего таймера: Inventory держит его до `PaymentSucceeded` или `PaymentFailed`. 15 минут на оплату отсчитывает только Payment. Когда время вышло, он отменяет сессию в шлюзе; если её уже успели оплатить, публикует `PaymentSucceeded`, иначе — `PaymentFailed`. Так покупатель не оплатит заказ, резерв которого уже снят.
+
+**Неудачный возврат.** После `RefundFailed` заказ тоже отменяется, а покупатель узнаёт, что возврат в обработке. Поддержка возвращает деньги вручную, после чего Payment публикует `PaymentRefunded`.
 
 После завершения Saga Delivery Service публикует `ShipmentHandedOver` и `ShipmentDelivered` — по ним Order Service переводит заказ в «Передан в доставку» и «Доставлен».
 

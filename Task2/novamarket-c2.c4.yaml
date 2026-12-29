@@ -99,6 +99,9 @@ pages:
               - to: order-history-service
                 label: История заказов, карточка, чек
                 technology: HTTPS
+              - to: inventory-service
+                label: Остатки продавца
+                technology: HTTPS
           catalog-service:
             kind: container
             title: Catalog Service
@@ -205,7 +208,7 @@ pages:
             title: Inventory DB
             at: [ 264, 768 ]
             technology: PostgreSQL
-            description: Остатки, резервы с TTL, outbox
+            description: Остатки, резервы, outbox
           payment-service:
             kind: container
             title: Payment Service

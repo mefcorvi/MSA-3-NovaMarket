@@ -96,6 +96,9 @@ pages:
               - to: payment-service
                 label: Привязанные карты
                 technology: HTTPS
+              - to: inventory-service
+                label: Остатки продавца
+                technology: HTTPS
           catalog-service:
             kind: container
             title: Catalog Service
@@ -202,7 +205,7 @@ pages:
             title: Inventory DB
             at: [ 576, 1512 ]
             technology: PostgreSQL
-            description: Остатки, резервы с TTL, outbox
+            description: Остатки, резервы, outbox
           payment-service:
             kind: container
             title: Payment Service
@@ -375,7 +378,7 @@ sequences:
       - cart-service#2 -> cart-service#3: Очищает корзину
       - cart-service#3 ..> order-service#5
       - order-service#5 ~> inventory-service#1: OrderCreated
-      - inventory-service#1 -> inventory-service#2: Проверяет остатки, резервирует товары (TTL 15 мин)
+      - inventory-service#1 -> inventory-service#2: Проверяет остатки, резервирует товары до исхода оплаты
       - inventory-service#2 ~> order-service#6: StockReserved
       - order-service#6 ..> inventory-service#3
       - inventory-service#3 ~> payment-service#1: StockReserved
@@ -475,7 +478,7 @@ sequences:
       - cart-service#2 -> cart-service#3: Очищает корзину
       - cart-service#3 ..> order-service#5
       - order-service#5 ~> inventory-service#1: OrderCreated
-      - inventory-service#1 -> inventory-service#2: Проверяет остатки, резервирует товары (TTL 15 мин)
+      - inventory-service#1 -> inventory-service#2: Проверяет остатки, резервирует товары до исхода оплаты
       - inventory-service#2 ~> order-service#6: StockReserved
       - order-service#6 ..> inventory-service#3
       - inventory-service#3 ~> payment-service#1: StockReserved
@@ -517,7 +520,7 @@ sequences:
       - cart-service#2 -> cart-service#3: Очищает корзину
       - cart-service#3 ..> order-service#5
       - order-service#5 ~> inventory-service#1: OrderCreated
-      - inventory-service#1 -> inventory-service#2: Проверяет остатки, резервирует товары (TTL 15 мин)
+      - inventory-service#1 -> inventory-service#2: Проверяет остатки, резервирует товары до исхода оплаты
       - inventory-service#2 ~> order-service#6: StockReserved
       - order-service#6 ..> inventory-service#3
       - inventory-service#3 ~> payment-service#1: StockReserved
@@ -554,3 +557,5 @@ sequences:
       - payment-gateway#4 --> payment-service#7: Ошибка
       - payment-service#7 ~> order-service#12: RefundFailed
       - order-service#12 -> order-service#13: Статус «Отменён, возврат в обработке», задача в поддержку
+      - order-service#13 ~> notification-service#2: OrderCancelled {возврат в обработке}
+      - notification-service#2 -> buyer#3: "Push: «Доставка невозможна, возврат в обработке»"
